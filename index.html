@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HABESHAA GAME</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #141b24;
+      --accent: #00c853;
+      --accent-dark: #009624;
+      --text: #ffffff;
+      --muted: #9aa6b2;
+      --border: #232d3b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; background: #10161f; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.5px; color: var(--accent); }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: none; border-radius: 6px; padding: 7px 12px; font-weight: 600;
+      font-size: 12px; cursor: pointer;
+    }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-primary { background: var(--accent); color: #061109; }
+    .balance-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 16px; background: #121923; border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .balance-val { color: var(--accent); font-weight: 700; }
+    nav.tabs {
+      display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px;
+      background: #0e131a; border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #061109; border-color: var(--accent); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px; }
+    .input, select {
+      width: 100%; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 13px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+    .game-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; cursor: pointer; transition: transform 0.15s;
+    }
+    .game-card:active { transform: scale(0.98); }
+    .thumb {
+      height: 112px; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; padding: 10px; text-align: center; position: relative;
+      font-weight: 800;
+    }
+    .badge {
+      position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65);
+      color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    }
+    .game-title { font-size: 16px; line-height: 1.15; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+    .game-sub { font-size: 11px; opacity: 0.9; margin-top: 4px; }
+    .card-footer {
+      padding: 8px 10px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 12px; color: var(--muted);
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #10161f;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px; z-index: 20;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-item.active { color: var(--accent); font-weight: 700; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 420px; padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+    .play-box {
+      background: #0c1118; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; text-align: center; margin: 12px 0;
+    }
+    .mult { font-size: 28px; font-weight: 900; color: var(--accent); margin: 8px 0; }
+    .msg { font-size: 13px; color: var(--muted); min-height: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">HABESHAA GAME</div>
+    <div class="header-actions">
+      <button class="btn btn-outline" id="langBtn">አማ / EN</button>
+      <button class="btn btn-outline" id="openLoginBtn">SIGN IN</button>
+      <button class="btn btn-primary" id="openRegBtn">REGISTER</button>
+    </div>
+  </header>
+
+  <div class="balance-bar">
+    <span>Demo Balance: <span class="balance-val" id="balance">1,000.00 ETB</span></span>
+    <span id="userLabel" style="color: var(--muted);">Guest</span>
+  </div>
+
+  <nav class="tabs" id="catTabs">
+    <button class="tab active" data-cat="ALL">ALL</button>
+    <button class="tab" data-cat="LIVE">LIVE</button>
+    <button class="tab" data-cat="SPORTS">SPORTS</button>
+    <button class="tab" data-cat="CASINO">CASINO</button>
+    <button class="tab" data-cat="GAMES">GAMES</button>
+    <button class="tab" data-cat="VIRTUAL">VIRTUAL</button>
+  </nav>
+
+  <div class="controls">
+    <input class="input" id="searchInput" type="text" placeholder="Game Search..." />
+    <select id="providerFilter">
+      <option value="ALL">All Providers</option>
+      <option value="FAIRNESS">FAIRNESS</option>
+      <option value="PRIZE STORM">PRIZE STORM</option>
+      <option value="KISS">KISS</option>
+      <option value="HK">HK</option>
+    </select>
+  </div>
+
+  <main class="grid" id="gamesGrid"></main>
+
+  <div class="bottom-nav">
+    <button class="nav-item" data-tab="LIVE"><span>🌐</span><span>Live</span></button>
+    <button class="nav-item active" data-tab="GAMES"><span>🎮</span><span>Games</span></button>
+    <button class="nav-item" data-tab="CASINO"><span>🎰</span><span>Live Casino</span></button>
+    <button class="nav-item" data-tab="CASINO"><span>🃏</span><span>Casino</span></button>
+    <button class="nav-item" data-tab="ALL"><span>☰</span><span>Menu</span></button>
+  </div>
+
+  <div class="modal-backdrop" id="gameModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Game</h3>
+        <button class="close-btn" id="closeGameModal">&times;</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted);" id="modalProvider"></p>
+      <div class="play-box">
+        <div>Stake (ETB): <strong>50.00</strong></div>
+        <div class="mult" id="multDisplay">1.00x</div>
+        <div class="msg" id="gameMsg">Press Play Demo to start round.</div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" style="flex:1; padding:11px;" id="playRoundBtn">Play Demo</button>
+        <button class="btn btn-outline" style="padding:11px;" id="resetBalBtn">+500 ETB</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="authTitle">Account</h3>
+        <button class="close-btn" id="closeAuthModal">&times;</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input class="input" id="phoneInput" type="text" placeholder="Phone or Username" />
+        <input class="input" id="passInput" type="password" placeholder="Password" />
+        <button class="btn btn-primary" style="padding:11px;" id="submitAuthBtn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const GAMES = [
+      { id: 1, title: "FAST KENO 80", sub: "Quick Numbers", badge: "FAIRNESS", provider: "FAIRNESS", cat: "GAMES", bg: "linear-gradient(135deg,#0f3d2e,#1b6b50)" },
+      { id: 2, title: "AVI", sub: "Crash Multiplier", badge: "PRIZE STORM", provider: "PRIZE STORM", cat: "GAMES", bg: "linear-gradient(135deg,#2b4c1e,#5f9e2b)" },
+      { id: 3, title: "CHICKY CHOICE", sub: "Pick & Win", badge: "HK", provider: "HK", cat: "GAMES", bg: "linear-gradient(135deg,#7a2810,#d95b16)" },
+      { id: 4, title: "EVRASLOT", sub: "Football Spin", badge: "KISS", provider: "KISS", cat: "CASINO", bg: "linear-gradient(135deg,#133b6b,#1e6fd9)" },
+      { id: 5, title: "ROYAL FRUITS", sub: "Classic Reels", badge: "KISS", provider: "KISS", cat: "CASINO", bg: "linear-gradient(135deg,#281759,#5c2d91)" },
+      { id: 6, title: "THE GUNNERS", sub: "Action Slot", badge: "KISS", provider: "KISS", cat: "CASINO", bg: "linear-gradient(135deg,#5e1616,#b82525)" },
+      { id: 7, title: "TRADER X 5.000", sub: "Chart Multiplier", badge: "HK", provider: "HK", cat: "VIRTUAL", bg: "linear-gradient(135deg,#12293d,#1e527a)" },
+      { id: 8, title: "DANCE", sub: "Rhythm & Win", badge: "HK", provider: "HK", cat: "LIVE", bg: "linear-gradient(135deg,#451754,#9c27b0)" }
+    ];
+
+    let balance = 1000;
+    let activeCat = "ALL";
+    let amharic = false;
+
+    const grid = document.getElementById("gamesGrid");
+    const searchInput = document.getElementById("searchInput");
+    const providerFilter = document.getElementById("providerFilter");
+    const balanceEl = document.getElementById("balance");
+    const gameModal = document.getElementById("gameModal");
+    const authModal = document.getElementById("authModal");
+
+    function updateBalance() {
+      balanceEl.textContent = balance.toLocaleString("en-US", { minimumFractionDigits: 2 }) + " ETB";
+    }
+
+    function renderGames() {
+      const q = searchInput.value.trim().toLowerCase();
+      const prov = providerFilter.value;
+      const filtered = GAMES.filter(g => {
+        const matchCat = activeCat === "ALL" || g.cat === activeCat || activeCat === "GAMES";
+        const matchProv = prov === "ALL" || g.provider === prov;
+        const matchQ = !q || g.title.toLowerCase().includes(q) || g.sub.toLowerCase().includes(q);
+        return matchCat && matchProv && matchQ;
+      });
+
+      grid.innerHTML = filtered.map(g => `
+        <div class="game-card" onclick="openGame(${g.id})">
+          <div class="thumb" style="background:${g.bg}">
+            <span class="badge">${g.badge}</span>
+            <div class="game-title">${g.title}</div>
+            <div class="game-sub">${g.sub}</div>
+          </div>
+          <div class="card-footer">
+            <span>${g.provider}</span>
+            <span style="color:var(--accent); font-weight:700;">DEMO</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.openGame = function(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById("modalTitle").textContent = g.title;
+      document.getElementById("modalProvider").textContent = "Provider: " + g.provider + " • Demo Mode";
+      document.getElementById("multDisplay").textContent = "1.00x";
+      document.getElementById("gameMsg").textContent = amharic ? "ለመጫወት Play Demo ይንኩ።" : "Press Play Demo to start round.";
+      gameModal.classList.add("open");
+    };
+
+    document.getElementById("playRoundBtn").addEventListener("click", () => {
+      const stake = 50;
+      if (balance < stake) {
+        document.getElementById("gameMsg").textContent = amharic ? "ሂሳብዎ በቂ አይደለም፤ +500 ETB ይንኩ።" : "Insufficient demo balance. Tap +500 ETB.";
+        return;
+      }
+      balance -= stake;
+      const mult = Number((Math.random() * 2.8 + 0.4).toFixed(2));
+      const payout = mult >= 1 ? Math.round(stake * mult) : 0;
+      balance += payout;
+      updateBalance();
+      document.getElementById("multDisplay").textContent = mult.toFixed(2) + "x";
+      document.getElementById("gameMsg").textContent = payout > 0
+        ? (amharic ? `አሸንፈዋል! +${payout} ETB` : `Won +${payout} ETB!`)
+        : (amharic ? "በዚህ ዙር አልተሳካም፤ እንደገና ይሞክሩ።" : "Round ended at " + mult.toFixed(2) + "x. Try again.");
+    });
+
+    document.getElementById("resetBalBtn").addEventListener("click", () => {
+      balance += 500;
+      updateBalance();
+    });
+
+    document.getElementById("closeGameModal").addEventListener("click", () => gameModal.classList.remove("open"));
+    document.getElementById("closeAuthModal").addEventListener("click", () => authModal.classList.remove("open"));
+
+    document.getElementById("openLoginBtn").addEventListener("click", () => {
+      document.getElementById("authTitle").textContent = amharic ? "መግቢያ (SIGN IN)" : "SIGN IN";
+      authModal.classList.add("open");
+    });
+
+    document.getElementById("openRegBtn").addEventListener("click", () => {
+      document.getElementById("authTitle").textContent = amharic ? "መመዝገቢያ (REGISTER)" : "REGISTER";
+      authModal.classList.add("open");
+    });
+
+    document.getElementById("submitAuthBtn").addEventListener("click", () => {
+      const val = document.getElementById("phoneInput").value.trim() || "Member";
+      document.getElementById("userLabel").textContent = val;
+      authModal.classList.remove("open");
+    });
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      amharic = !amharic;
+      searchInput.placeholder = amharic ? "ጌም ፈልግ..." : "Game Search...";
+      document.getElementById("openLoginBtn").textContent = amharic ? "ግባ" : "SIGN IN";
+      document.getElementById("openRegBtn").textContent = amharic ? "ተመዝገብ" : "REGISTER";
+    });
+
+    document.querySelectorAll("#catTabs .tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catTabs .tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderGames();
+      });
+    });
+
+    document.querySelectorAll(".bottom-nav .nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bottom-nav .nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.tab;
+        renderGames();
+      });
+    });
+
+    searchInput.addEventListener("input", renderGames);
+    providerFilter.addEventListener("change", renderGames);
+
+    updateBalance();
+    renderGames();
+  </script>
+</body>
+</html>
