@@ -1,320 +1,1149 @@
-<!DOCTYPE html>
-<html lang="am">
+!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HABESHAA GAME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HABESHAA GAME — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0f14;
-      --card: #141b24;
-      --accent: #00c853;
-      --accent-dark: #009624;
-      --text: #ffffff;
-      --muted: #9aa6b2;
-      --border: #232d3b;
+      --bg-main: #0b0f14;
+      --bg-card: #141b24;
+      --bg-elevated: #1b2430;
+      --border: #263242;
+      --text-main: #f3f6fa;
+      --text-muted: #94a3b8;
+      --accent-green: #16a34a;
+      --accent-green-bright: #22c55e;
+      --accent-gold: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-blue: #2563eb;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px; background: #10161f; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 20;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.5px; color: var(--accent); }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
-    .btn {
-      border: none; border-radius: 6px; padding: 7px 12px; font-weight: 600;
-      font-size: 12px; cursor: pointer;
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 76px;
     }
-    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-primary { background: var(--accent); color: #061109; }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #0e141c;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 16px;
+      line-height: 1.05;
+      letter-spacing: 0.4px;
+      color: var(--accent-green-bright);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-top {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-register {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Balance Strip */
     .balance-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 16px; background: #121923; border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #111822;
+      border-bottom: 1px solid var(--border);
       font-size: 13px;
     }
-    .balance-val { color: var(--accent); font-weight: 700; }
-    nav.tabs {
-      display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px;
-      background: #0e131a; border-bottom: 1px solid var(--border);
-    }
-    .tab {
-      background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
-      white-space: nowrap; cursor: pointer;
-    }
-    .tab.active { background: var(--accent); color: #061109; border-color: var(--accent); }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px; }
-    .input, select {
-      width: 100%; background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 13px;
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
-    .game-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; cursor: pointer; transition: transform 0.15s;
-    }
-    .game-card:active { transform: scale(0.98); }
-    .thumb {
-      height: 112px; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; padding: 10px; text-align: center; position: relative;
+
+    .balance-amount {
+      color: var(--accent-green-bright);
       font-weight: 800;
     }
+
+    .guest-tag {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Filter Tabs */
+    .categories {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--accent-green);
+      color: #fff;
+      border-color: var(--accent-green);
+    }
+
+    /* Search & Providers */
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 0 14px 12px;
+    }
+
+    .input-box, .select-box {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      outline: none;
+      width: 100%;
+    }
+
+    /* Game Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 14px;
+    }
+
+    .game-card {
+      border-radius: 12px;
+      padding: 14px 12px;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: transform 0.12s ease;
+    }
+
+    .game-card:active {
+      transform: scale(0.98);
+    }
+
     .badge {
-      position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65);
-      color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px;
+      align-self: flex-end;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
     }
-    .game-title { font-size: 16px; line-height: 1.15; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
-    .game-sub { font-size: 11px; opacity: 0.9; margin-top: 4px; }
-    .card-footer {
-      padding: 8px 10px; display: flex; justify-content: space-between;
-      align-items: center; font-size: 12px; color: var(--muted);
+
+    .game-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin-top: 6px;
     }
+
+    .game-sub {
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .game-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      margin-top: 12px;
+      opacity: 0.95;
+    }
+
+    .demo-label {
+      color: #86efac;
+    }
+
+    /* Bottom Navigation */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #10161f;
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px; z-index: 20;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0d131a;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 4px;
+      z-index: 20;
     }
-    .nav-item {
-      background: none; border: none; color: var(--muted); font-size: 11px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .nav-item.active { color: var(--accent); font-weight: 700; }
+
+    .nav-btn.active {
+      color: var(--accent-green-bright);
+    }
+
+    /* Modal Overlay */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 50;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 50;
+      overflow-y: auto;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      width: 100%; max-width: 420px; padding: 18px;
+
+    .modal-backdrop.show {
+      display: flex;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
-    .play-box {
-      background: #0c1118; border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px; text-align: center; margin: 12px 0;
+
+    .modal-panel {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
     }
-    .mult { font-size: 28px; font-weight: 900; color: var(--accent); margin: 8px 0; }
-    .msg { font-size: 13px; color: var(--muted); min-height: 20px; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Keno Full UI */
+    .keno-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0e151d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .keno-brand {
+      font-weight: 900;
+      color: var(--accent-green-bright);
+      font-size: 13px;
+      line-height: 1.05;
+    }
+
+    .keno-timer {
+      background: #192432;
+      color: #fde047;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .keno-banner {
+      background: linear-gradient(135deg, #132820, #16202c);
+      border: 1px solid #234737;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .keno-step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      color: #fff;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .keno-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .keno-banner-sub {
+      font-size: 12px;
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .keno-helper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .keno-mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .keno-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .keno-num {
+      aspect-ratio: 1 / 1;
+      border: 1px solid #293648;
+      background: #17202b;
+      color: #e2e8f0;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+    }
+
+    .keno-num.selected {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .keno-num.drawn {
+      background: #16a34a;
+      border-color: #86efac;
+      color: #fff;
+    }
+
+    .keno-num.hit {
+      background: #f59e0b;
+      border-color: #fef08a;
+      color: #0b0f14;
+      box-shadow: 0 0 0 1px #fef08a;
+    }
+
+    .keno-num.miss-drawn::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f87171;
+    }
+
+    .stake-controls {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px 46px 52px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .stake-btn {
+      height: 38px;
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .stake-display {
+      height: 38px;
+      background: #0e151d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .btn-bet {
+      width: 100%;
+      height: 44px;
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-bet:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .keno-status-box {
+      background: #101720;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .keno-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .keno-subtab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .keno-subtab-btn.active {
+      background: var(--bg-elevated);
+      color: var(--accent-green-bright);
+    }
+
+    .list-panel {
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Generic Demo Modal */
+    .demo-box {
+      background: #0f1620;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .multiplier-text {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent-green-bright);
+      margin: 6px 0;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-play {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 11px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-topup {
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">HABESHAA GAME</div>
-    <div class="header-actions">
-      <button class="btn btn-outline" id="langBtn">አማ / EN</button>
-      <button class="btn btn-outline" id="openLoginBtn">SIGN IN</button>
-      <button class="btn btn-primary" id="openRegBtn">REGISTER</button>
+  <header class="topbar">
+    <div class="brand" id="brandName">HABESHAA<br/>GAME</div>
+    <div class="top-actions">
+      <button class="btn-top" id="langBtn" type="button">አማ / EN</button>
+      <button class="btn-top" id="signInBtn" type="button">SIGN IN</button>
+      <button class="btn-register" id="registerBtn" type="button">REGISTER</button>
     </div>
   </header>
 
   <div class="balance-bar">
-    <span>Demo Balance: <span class="balance-val" id="balance">1,000.00 ETB</span></span>
-    <span id="userLabel" style="color: var(--muted);">Guest</span>
+    <div><span id="balanceLabel">Demo Balance:</span> <span class="balance-amount" id="balanceValue">1,000.00 ETB</span></div>
+    <div class="guest-tag" id="guestTag">Guest</div>
   </div>
 
-  <nav class="tabs" id="catTabs">
-    <button class="tab active" data-cat="ALL">ALL</button>
-    <button class="tab" data-cat="LIVE">LIVE</button>
-    <button class="tab" data-cat="SPORTS">SPORTS</button>
-    <button class="tab" data-cat="CASINO">CASINO</button>
-    <button class="tab" data-cat="GAMES">GAMES</button>
-    <button class="tab" data-cat="VIRTUAL">VIRTUAL</button>
-  </nav>
+  <div class="categories" id="categoryBar">
+    <button class="cat-pill active" data-cat="ALL">ALL</button>
+    <button class="cat-pill" data-cat="LIVE">LIVE</button>
+    <button class="cat-pill" data-cat="SPORTS">SPORTS</button>
+    <button class="cat-pill" data-cat="CASINO">CASINO</button>
+    <button class="cat-pill" data-cat="GAMES">GAMES</button>
+    <button class="cat-pill" data-cat="VIRTUALS">VIRTUALS</button>
+  </div>
 
-  <div class="controls">
-    <input class="input" id="searchInput" type="text" placeholder="Game Search..." />
-    <select id="providerFilter">
+  <div class="toolbar">
+    <input class="input-box" id="searchInput" type="text" placeholder="Game Search..." />
+    <select class="select-box" id="providerSelect">
       <option value="ALL">All Providers</option>
       <option value="FAIRNESS">FAIRNESS</option>
       <option value="PRIZE STORM">PRIZE STORM</option>
-      <option value="KISS">KISS</option>
-      <option value="HK">HK</option>
+      <option value="KRON">KRON</option>
+      <option value="CHILLI">CHILLI</option>
+      <option value="CROWN">CROWN</option>
+      <option value="HOT">HOT</option>
+      <option value="ROAD">ROAD</option>
+      <option value="CHESTS">CHESTS</option>
+      <option value="JOKER">JOKER</option>
+      <option value="ROULETTE">ROULETTE</option>
+      <option value="CLOVER">CLOVER</option>
+      <option value="HITSLOT">HITSLOT</option>
+      <option value="JETX">JETX</option>
+      <option value="SAFARI">SAFARI</option>
     </select>
   </div>
 
-  <main class="grid" id="gamesGrid"></main>
+  <main class="games-grid" id="gamesGrid"></main>
 
-  <div class="bottom-nav">
-    <button class="nav-item" data-tab="LIVE"><span>🌐</span><span>Live</span></button>
-    <button class="nav-item active" data-tab="GAMES"><span>🎮</span><span>Games</span></button>
-    <button class="nav-item" data-tab="CASINO"><span>🎰</span><span>Live Casino</span></button>
-    <button class="nav-item" data-tab="CASINO"><span>🃏</span><span>Casino</span></button>
-    <button class="nav-item" data-tab="ALL"><span>☰</span><span>Menu</span></button>
-  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" data-nav="LIVE" type="button">🌐<span>Live</span></button>
+    <button class="nav-btn active" data-nav="GAMES" type="button">🎮<span>Games</span></button>
+    <button class="nav-btn" data-nav="CASINO" type="button">🎰<span>Live Casino</span></button>
+    <button class="nav-btn" data-nav="CASINO2" type="button">🃏<span>Casino</span></button>
+    <button class="nav-btn" data-nav="MENU" type="button">☰<span>Menu</span></button>
+  </nav>
 
-  <div class="modal-backdrop" id="gameModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle">Game</h3>
-        <button class="close-btn" id="closeGameModal">&times;</button>
+  <!-- KENO MODAL -->
+  <div class="modal-backdrop" id="kenoModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title" id="kenoModalTitle">FAST KENO</div>
+        <button class="close-btn" id="closeKenoBtn" type="button">&times;</button>
       </div>
-      <p style="font-size:12px; color:var(--muted);" id="modalProvider"></p>
-      <div class="play-box">
-        <div>Stake (ETB): <strong>50.00</strong></div>
-        <div class="mult" id="multDisplay">1.00x</div>
-        <div class="msg" id="gameMsg">Press Play Demo to start round.</div>
+
+      <div class="keno-top-bar">
+        <div>
+          <div class="keno-brand" id="kenoBrandLabel">FAST<br/>KENO</div>
+        </div>
+        <div><span class="balance-amount" id="kenoBalDisplay">1,000.00 ETB</span></div>
+        <div class="keno-timer" id="kenoTimer">00:15</div>
       </div>
-      <div style="display:flex; gap:10px;">
-        <button class="btn btn-primary" style="flex:1; padding:11px;" id="playRoundBtn">Play Demo</button>
-        <button class="btn btn-outline" style="padding:11px;" id="resetBalBtn">+500 ETB</button>
+
+      <div class="keno-banner">
+        <div class="keno-step-circle">1</div>
+        <div>
+          <div class="keno-banner-title" id="kenoBannerTitle">Choose 10 numbers</div>
+          <div class="keno-banner-sub" id="kenoBannerSub">From 1 to 80</div>
+        </div>
       </div>
+
+      <div class="keno-helper-row">
+        <span id="kenoPickedCount">Selected: 0 / 10</span>
+        <div class="keno-mini-actions">
+          <button class="btn-mini" id="kenoQuickPickBtn" type="button">Quick 10</button>
+          <button class="btn-mini" id="kenoClearBtn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="keno-grid" id="kenoGrid"></div>
+
+      <div class="stake-controls">
+        <button class="stake-btn" id="stakeMinusBtn" type="button">−</button>
+        <div class="stake-display" id="stakeValue">2.00</div>
+        <button class="stake-btn" id="stakePlusBtn" type="button">+</button>
+        <button class="stake-btn" id="stakeX2Btn" type="button">X2</button>
+        <button class="stake-btn" id="stakeMaxBtn" type="button">MAX</button>
+      </div>
+
+      <button class="btn-bet" id="kenoBetBtn" type="button">BET</button>
+
+      <div class="keno-status-box" id="kenoStatusBox">
+        Select up to 10 numbers (1–80), set your stake, and press <b>BET</b> to draw 20 numbers.
+      </div>
+
+      <div class="keno-subtabs">
+        <button class="keno-subtab-btn active" data-ktab="GAME" type="button">▶ GAME</button>
+        <button class="keno-subtab-btn" data-ktab="HISTORY" type="button">↺ HISTORY</button>
+        <button class="keno-subtab-btn" data-ktab="RESULTS" type="button">✓ RESULTS</button>
+      </div>
+
+      <div class="list-panel" id="kenoSubPanel"></div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="authTitle">Account</h3>
-        <button class="close-btn" id="closeAuthModal">&times;</button>
+  <!-- OTHER GAMES / DEMO MODAL -->
+  <div class="modal-backdrop" id="genericModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title" id="genTitle">Game</div>
+        <button class="close-btn" id="closeGenBtn" type="button">&times;</button>
       </div>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <input class="input" id="phoneInput" type="text" placeholder="Phone or Username" />
-        <input class="input" id="passInput" type="password" placeholder="Password" />
-        <button class="btn btn-primary" style="padding:11px;" id="submitAuthBtn">Continue</button>
+      <div class="demo-box">
+        <div id="genProvider" style="font-size:12px;color:#94a3b8;">Provider • Demo Mode</div>
+        <div class="multiplier-text" id="genResult">1.00x</div>
+        <div id="genMessage" style="font-size:13px;">Press Play Demo to test round</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-play" id="genPlayBtn" type="button">Play Demo (50 ETB)</button>
+        <button class="btn-topup" id="genTopupBtn" type="button">+500 ETB</button>
       </div>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    const GAMES = [
-      { id: 1, title: "FAST KENO 80", sub: "Quick Numbers", badge: "FAIRNESS", provider: "FAIRNESS", cat: "GAMES", bg: "linear-gradient(135deg,#0f3d2e,#1b6b50)" },
-      { id: 2, title: "AVI", sub: "Crash Multiplier", badge: "PRIZE STORM", provider: "PRIZE STORM", cat: "GAMES", bg: "linear-gradient(135deg,#2b4c1e,#5f9e2b)" },
-      { id: 3, title: "CHICKY CHOICE", sub: "Pick & Win", badge: "HK", provider: "HK", cat: "GAMES", bg: "linear-gradient(135deg,#7a2810,#d95b16)" },
-      { id: 4, title: "EVRASLOT", sub: "Football Spin", badge: "KISS", provider: "KISS", cat: "CASINO", bg: "linear-gradient(135deg,#133b6b,#1e6fd9)" },
-      { id: 5, title: "ROYAL FRUITS", sub: "Classic Reels", badge: "KISS", provider: "KISS", cat: "CASINO", bg: "linear-gradient(135deg,#281759,#5c2d91)" },
-      { id: 6, title: "THE GUNNERS", sub: "Action Slot", badge: "KISS", provider: "KISS", cat: "CASINO", bg: "linear-gradient(135deg,#5e1616,#b82525)" },
-      { id: 7, title: "TRADER X 5.000", sub: "Chart Multiplier", badge: "HK", provider: "HK", cat: "VIRTUAL", bg: "linear-gradient(135deg,#12293d,#1e527a)" },
-      { id: 8, title: "DANCE", sub: "Rhythm & Win", badge: "HK", provider: "HK", cat: "LIVE", bg: "linear-gradient(135deg,#451754,#9c27b0)" }
+    let balance = 1000.00;
+    let isAmharic = false;
+    let activeCategory = "ALL";
+    let searchQuery = "";
+    let activeProvider = "ALL";
+
+    const games = [
+      { id: "keno_fast", name: "FAST KENO 80", sub: "1–80 Numbers", provider: "FAIRNESS", cat: "GAMES", tag: "FAIRNESS", grad: "linear-gradient(135deg, #134e4a, #0f766e)" },
+      { id: "aviator", name: "AVIATOR", sub: "Crash Multiplier", provider: "PRIZE STORM", cat: "LIVE", tag: "HOT", grad: "linear-gradient(135deg, #7f1d1d, #b91c1c)" },
+      { id: "keno_kron", name: "KENO KRON", sub: "Lucky Balls 1–80", provider: "KRON", cat: "GAMES", tag: "KRON", grad: "linear-gradient(135deg, #1e293b, #334155)" },
+      { id: "burning_chilli", name: "BURNING CHILLI X", sub: "Hot Reels", provider: "CHILLI", cat: "CASINO", tag: "777", grad: "linear-gradient(135deg, #7c2d12, #ea580c)" },
+      { id: "crown_coins", name: "CROWN COINS", sub: "Royal Jackpot", provider: "CROWN", cat: "CASINO", tag: "GOLD", grad: "linear-gradient(135deg, #713f12, #ca8a04)" },
+      { id: "eternal_hot", name: "27 ETERNAL HOT", sub: "Classic Fruit", provider: "HOT", cat: "CASINO", tag: "27", grad: "linear-gradient(135deg, #9a3412, #dc2626)" },
+      { id: "chicken_road", name: "CHICKEN ROAD 2", sub: "Path Multiplier", provider: "ROAD", cat: "GAMES", tag: "NEW", grad: "linear-gradient(135deg, #365314, #65a30d)" },
+      { id: "fortune_chests", name: "FORTUNE CHESTS", sub: "Treasure Pick", provider: "CHESTS", cat: "CASINO", tag: "BONUS", grad: "linear-gradient(135deg, #4c1d95, #7e22ce)" },
+      { id: "jackpot_joker", name: "JACKPOT JOKER", sub: "Wild Spin", provider: "JOKER", cat: "CASINO", tag: "JACKPOT", grad: "linear-gradient(135deg, #581c87, #9333ea)" },
+      { id: "mini_roulette", name: "MINI ROULETTE", sub: "Quick Wheel", provider: "ROULETTE", cat: "LIVE", tag: "LIVE", grad: "linear-gradient(135deg, #111827, #374151)" },
+      { id: "clover_coins", name: "CLOVER COINS 3x3", sub: "Hit The Cash", provider: "CLOVER", cat: "CASINO", tag: "3x3", grad: "linear-gradient(135deg, #14532d, #16a34a)" },
+      { id: "hitslot", name: "HITSLOT", sub: "777 Slot", provider: "HITSLOT", cat: "CASINO", tag: "777", grad: "linear-gradient(135deg, #881337, #e11d48)" },
+      { id: "jetx", name: "JETX", sub: "High Fly", provider: "JETX", cat: "LIVE", tag: "JET", grad: "linear-gradient(135deg, #0f172a, #1d4ed8)" },
+      { id: "safari_simba", name: "SAFARI SIMBA", sub: "Wild Savanna", provider: "SAFARI", cat: "VIRTUALS", tag: "WILD", grad: "linear-gradient(135deg, #78350f, #d97706)" }
     ];
 
-    let balance = 1000;
-    let activeCat = "ALL";
-    let amharic = false;
+    // Keno state
+    const MAX_PICKS = 10;
+    let currentKenoName = "FAST KENO 80";
+    let selectedNumbers = [];
+    let drawnNumbers = [];
+    let kenoStake = 2.00;
+    let kenoHistory = [];
+    let kenoResults = [];
+    let kenoSubTab = "GAME";
+    let kenoTimerSec = 15;
+    let isDrawing = false;
 
-    const grid = document.getElementById("gamesGrid");
-    const searchInput = document.getElementById("searchInput");
-    const providerFilter = document.getElementById("providerFilter");
-    const balanceEl = document.getElementById("balance");
-    const gameModal = document.getElementById("gameModal");
-    const authModal = document.getElementById("authModal");
+    const payoutTable = {
+      1: { 1: 3.0 },
+      2: { 1: 1.0, 2: 5.0 },
+      3: { 2: 2.5, 3: 15.0 },
+      4: { 2: 1.5, 3: 5.0, 4: 40.0 },
+      5: { 2: 1.0, 3: 3.0, 4: 12.0, 5: 80.0 },
+      6: { 3: 2.0, 4: 7.0, 5: 25.0, 6: 150.0 },
+      7: { 3: 1.5, 4: 4.0, 5: 15.0, 6: 60.0, 7: 250.0 },
+      8: { 4: 3.0, 5: 10.0, 6: 35.0, 7: 120.0, 8: 500.0 },
+      9: { 4: 2.0, 5: 6.0, 6: 20.0, 7: 75.0, 8: 250.0, 9: 800.0 },
+      10: { 0: 2.0, 5: 5.0, 6: 15.0, 7: 50.0, 8: 150.0, 9: 500.0, 10: 1000.0 }
+    };
 
-    function updateBalance() {
-      balanceEl.textContent = balance.toLocaleString("en-US", { minimumFractionDigits: 2 }) + " ETB";
+    function formatETB(val) {
+      return val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ETB";
+    }
+
+    function updateBalances() {
+      const formatted = formatETB(balance);
+      document.getElementById("balanceValue").textContent = formatted;
+      document.getElementById("kenoBalDisplay").textContent = formatted;
+    }
+
+    function applyLanguage() {
+      document.getElementById("balanceLabel").textContent = isAmharic ? "የሙከራ ሂሳብ:" : "Demo Balance:";
+      document.getElementById("guestTag").textContent = isAmharic ? "እንግዳ" : "Guest";
+      document.getElementById("searchInput").placeholder = isAmharic ? "ጨዋታ ይፈልጉ..." : "Game Search...";
+      document.getElementById("kenoBannerTitle").textContent = isAmharic ? "10 ቁጥሮች ይምረጡ" : "Choose 10 numbers";
+      document.getElementById("kenoBannerSub").textContent = isAmharic ? "ከ 1 እስከ 80" : "From 1 to 80";
+      document.getElementById("kenoQuickPickBtn").textContent = isAmharic ? "10 በራስ" : "Quick 10";
+      document.getElementById("kenoClearBtn").textContent = isAmharic ? "አጽዳ" : "Clear";
+      updatePickedLabel();
     }
 
     function renderGames() {
-      const q = searchInput.value.trim().toLowerCase();
-      const prov = providerFilter.value;
-      const filtered = GAMES.filter(g => {
-        const matchCat = activeCat === "ALL" || g.cat === activeCat || activeCat === "GAMES";
-        const matchProv = prov === "ALL" || g.provider === prov;
-        const matchQ = !q || g.title.toLowerCase().includes(q) || g.sub.toLowerCase().includes(q);
-        return matchCat && matchProv && matchQ;
+      const grid = document.getElementById("gamesGrid");
+      const filtered = games.filter(g => {
+        const matchCat = activeCategory === "ALL" || g.cat === activeCategory;
+        const matchProv = activeProvider === "ALL" || g.provider === activeProvider;
+        const matchSearch = g.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            g.sub.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchProv && matchSearch;
       });
 
       grid.innerHTML = filtered.map(g => `
-        <div class="game-card" onclick="openGame(${g.id})">
-          <div class="thumb" style="background:${g.bg}">
-            <span class="badge">${g.badge}</span>
-            <div class="game-title">${g.title}</div>
+        <div class="game-card" style="background:${g.grad}" onclick="openGame('${g.id}')">
+          <div class="badge">${g.tag}</div>
+          <div>
+            <div class="game-title">${g.name}</div>
             <div class="game-sub">${g.sub}</div>
           </div>
-          <div class="card-footer">
+          <div class="game-footer">
             <span>${g.provider}</span>
-            <span style="color:var(--accent); font-weight:700;">DEMO</span>
+            <span class="demo-label">DEMO</span>
           </div>
         </div>
       `).join("");
     }
 
-    window.openGame = function(id) {
-      const g = GAMES.find(x => x.id === id);
+    function openGame(id) {
+      const g = games.find(item => item.id === id);
       if (!g) return;
-      document.getElementById("modalTitle").textContent = g.title;
-      document.getElementById("modalProvider").textContent = "Provider: " + g.provider + " • Demo Mode";
-      document.getElementById("multDisplay").textContent = "1.00x";
-      document.getElementById("gameMsg").textContent = amharic ? "ለመጫወት Play Demo ይንኩ።" : "Press Play Demo to start round.";
-      gameModal.classList.add("open");
-    };
-
-    document.getElementById("playRoundBtn").addEventListener("click", () => {
-      const stake = 50;
-      if (balance < stake) {
-        document.getElementById("gameMsg").textContent = amharic ? "ሂሳብዎ በቂ አይደለም፤ +500 ETB ይንኩ።" : "Insufficient demo balance. Tap +500 ETB.";
+      if (id === "keno_fast" || id === "keno_kron") {
+        openKeno(g.name);
         return;
       }
-      balance -= stake;
-      const mult = Number((Math.random() * 2.8 + 0.4).toFixed(2));
-      const payout = mult >= 1 ? Math.round(stake * mult) : 0;
-      balance += payout;
-      updateBalance();
-      document.getElementById("multDisplay").textContent = mult.toFixed(2) + "x";
-      document.getElementById("gameMsg").textContent = payout > 0
-        ? (amharic ? `አሸንፈዋል! +${payout} ETB` : `Won +${payout} ETB!`)
-        : (amharic ? "በዚህ ዙር አልተሳካም፤ እንደገና ይሞክሩ።" : "Round ended at " + mult.toFixed(2) + "x. Try again.");
-    });
+      document.getElementById("genTitle").textContent = g.name;
+      document.getElementById("genProvider").textContent = `${g.provider} • Demo Mode`;
+      document.getElementById("genResult").textContent = "1.00x";
+      document.getElementById("genMessage").textContent = "Press Play Demo to test round";
+      document.getElementById("genPlayBtn").onclick = () => {
+        const stake = 50;
+        if (balance < stake) {
+          document.getElementById("genMessage").textContent = "Insufficient balance. Tap +500 ETB.";
+          return;
+        }
+        balance -= stake;
+        const mult = Number((1 + Math.random() * 2.5).toFixed(2));
+        const won = mult >= 1.3 ? Number((stake * mult).toFixed(2)) : 0;
+        balance += won;
+        updateBalances();
+        document.getElementById("genResult").textContent = mult.toFixed(2) + "x";
+        document.getElementById("genMessage").textContent = won > 0 ? `Won +${won.toFixed(2)} ETB!` : "No win this round.";
+      };
+      document.getElementById("genTopupBtn").onclick = () => {
+        balance += 500;
+        updateBalances();
+        document.getElementById("genMessage").textContent = "Added +500.00 ETB Demo Balance!";
+      };
+      document.getElementById("genericModal").classList.add("show");
+    }
 
-    document.getElementById("resetBalBtn").addEventListener("click", () => {
-      balance += 500;
-      updateBalance();
-    });
+    // Keno Logic
+    function openKeno(titleText = "FAST KENO 80") {
+      currentKenoName = titleText;
+      document.getElementById("kenoModalTitle").textContent = currentKenoName;
+      document.getElementById("kenoBrandLabel").innerHTML = currentKenoName.replace(" ", "<br/>");
+      renderKenoGrid();
+      updateStakeUI();
+      updatePickedLabel();
+      renderKenoSubPanel();
+      document.getElementById("kenoModal").classList.add("show");
+    }
 
-    document.getElementById("closeGameModal").addEventListener("click", () => gameModal.classList.remove("open"));
-    document.getElementById("closeAuthModal").addEventListener("click", () => authModal.classList.remove("open"));
+    function updatePickedLabel() {
+      const el = document.getElementById("kenoPickedCount");
+      el.textContent = isAmharic
+        ? `የተመረጡ፡ ${selectedNumbers.length} / ${MAX_PICKS}`
+        : `Selected: ${selectedNumbers.length} / ${MAX_PICKS}`;
+    }
 
-    document.getElementById("openLoginBtn").addEventListener("click", () => {
-      document.getElementById("authTitle").textContent = amharic ? "መግቢያ (SIGN IN)" : "SIGN IN";
-      authModal.classList.add("open");
-    });
+    function renderKenoGrid() {
+      const grid = document.getElementById("kenoGrid");
+      let html = "";
+      for (let n = 1; n <= 80; n++) {
+        const isSel = selectedNumbers.includes(n);
+        const isDrawn = drawnNumbers.includes(n);
+        let cls = "keno-num";
+        if (isSel && isDrawn) cls += " hit";
+        else if (isDrawn) cls += " drawn miss-drawn";
+        else if (isSel) cls += " selected";
+        html += `<button class="${cls}" type="button" onclick="toggleKenoNumber(${n})">${n}</button>`;
+      }
+      grid.innerHTML = html;
+    }
 
-    document.getElementById("openRegBtn").addEventListener("click", () => {
-      document.getElementById("authTitle").textContent = amharic ? "መመዝገቢያ (REGISTER)" : "REGISTER";
-      authModal.classList.add("open");
-    });
+    function toggleKenoNumber(num) {
+      if (isDrawing) return;
+      const idx = selectedNumbers.indexOf(num);
+      if (idx >= 0) {
+        selectedNumbers.splice(idx, 1);
+      } else {
+        if (selectedNumbers.length >= MAX_PICKS) {
+          document.getElementById("kenoStatusBox").innerHTML =
+            `Maximum <b>${MAX_PICKS}</b> numbers allowed per ticket.`;
+          return;
+        }
+        selectedNumbers.push(num);
+      }
+      drawnNumbers = [];
+      updatePickedLabel();
+      renderKenoGrid();
+    }
 
-    document.getElementById("submitAuthBtn").addEventListener("click", () => {
-      const val = document.getElementById("phoneInput").value.trim() || "Member";
-      document.getElementById("userLabel").textContent = val;
-      authModal.classList.remove("open");
-    });
+    function quickPick10() {
+      if (isDrawing) return;
+      const pool = Array.from({ length: 80 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      selectedNumbers = pool.slice(0, MAX_PICKS).sort((a, b) => a - b);
+      drawnNumbers = [];
+      updatePickedLabel();
+      renderKenoGrid();
+    }
 
+    function clearKeno() {
+      if (isDrawing) return;
+      selectedNumbers = [];
+      drawnNumbers = [];
+      updatePickedLabel();
+      renderKenoGrid();
+      document.getElementById("kenoStatusBox").innerHTML =
+        "Cleared selections. Pick 1–10 numbers and press <b>BET</b>.";
+    }
+
+    function updateStakeUI() {
+      kenoStake = Math.max(1, Number(kenoStake.toFixed(2)));
+      document.getElementById("stakeValue").textContent = kenoStake.toFixed(2);
+    }
+
+    function draw20Numbers() {
+      const pool = Array.from({ length: 80 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 20).sort((a, b) => a - b);
+    }
+
+    function calculateKenoPayout(pickCount, hitsCount, stake) {
+      const table = payoutTable[pickCount] || {};
+      const mult = table[hitsCount] || 0;
+      return Number((stake * mult).toFixed(2));
+    }
+
+    function placeKenoBet() {
+      if (isDrawing) return;
+      if (selectedNumbers.length === 0) {
+        document.getElementById("kenoStatusBox").innerHTML =
+          "Please select at least <b>1 number</b> (up to 10) first.";
+        return;
+      }
+      if (balance < kenoStake) {
+        balance += 500;
+        updateBalances();
+        document.getElementById("kenoStatusBox").innerHTML =
+          "Balance was low — added <b>+500.00 ETB</b> demo credit. Press <b>BET</b> again.";
+        return;
+      }
+
+      isDrawing = true;
+      document.getElementById("kenoBetBtn").disabled = true;
+      balance -= kenoStake;
+      updateBalances();
+
+      const finalDraw = draw20Numbers();
+      drawnNumbers = [];
+      document.getElementById("kenoStatusBox").innerHTML = "Drawing 20 numbers...";
+
+      let step = 0;
+      const drawInterval = setInterval(() => {
+        drawnNumbers.push(finalDraw[step]);
+        renderKenoGrid();
+        step++;
+        if (step >= finalDraw.length) {
+          clearInterval(drawInterval);
+          const hits = selectedNumbers.filter(n => drawnNumbers.includes(n));
+          const payout = calculateKenoPayout(selectedNumbers.length, hits.length, kenoStake);
+          balance += payout;
+          updateBalances();
+
+          const statusBox = document.getElementById("kenoStatusBox");
+          if (payout > 0) {
+            statusBox.innerHTML =
+              `Hits: <b>${hits.length}/${selectedNumbers.length}</b> (${hits.join(", ") || "None"}) • ` +
+              `<span style="color:#4ade80;font-weight:800;">Won +${payout.toFixed(2)} ETB!</span>`;
+          } else {
+            statusBox.innerHTML =
+              `Hits: <b>${hits.length}/${selectedNumbers.length}</b> (${hits.join(", ") || "None"}) • ` +
+              `<span style="color:#f87171;">No payout this round.</span>`;
+          }
+
+          kenoHistory.unshift({
+            picks: selectedNumbers.length,
+            hits: hits.length,
+            stake: kenoStake.toFixed(2),
+            payout: payout.toFixed(2)
+          });
+          kenoResults.unshift({
+            nums: finalDraw.slice(0, 8).join(", ") + " ..."
+          });
+          renderKenoSubPanel();
+
+          isDrawing = false;
+          document.getElementById("kenoBetBtn").disabled = false;
+        }
+      }, 45);
+    }
+
+    function renderKenoSubPanel() {
+      const panel = document.getElementById("kenoSubPanel");
+      if (kenoSubTab === "GAME") {
+        panel.innerHTML = `<div class="list-row"><span>Max Picks: 10 (1–80)</span><span>Draw: 20 Balls</span></div>`;
+      } else if (kenoSubTab === "HISTORY") {
+        if (!kenoHistory.length) {
+          panel.innerHTML = `<div class="list-row"><span>No bets yet</span><span>—</span></div>`;
+          return;
+        }
+        panel.innerHTML = kenoHistory.slice(0, 8).map(h =>
+          `<div class="list-row"><span>Picks: ${h.picks} | Hits: ${h.hits} (Stake ${h.stake})</span><strong style="color:#4ade80;">+${h.payout}</strong></div>`
+        ).join("");
+      } else {
+        if (!kenoResults.length) {
+          panel.innerHTML = `<div class="list-row"><span>No recent draws</span><span>—</span></div>`;
+          return;
+        }
+        panel.innerHTML = kenoResults.slice(0, 8).map((r, i) =>
+          `<div class="list-row"><span>Draw #${kenoResults.length - i}</span><span>${r.nums}</span></div>`
+        ).join("");
+      }
+    }
+
+    setInterval(() => {
+      if (!isDrawing) {
+        kenoTimerSec = kenoTimerSec > 1 ? kenoTimerSec - 1 : 15;
+      }
+      const mm = String(Math.floor(kenoTimerSec / 60)).padStart(2, "0");
+      const ss = String(kenoTimerSec % 60).padStart(2, "0");
+      document.getElementById("kenoTimer").textContent = `${mm}:${ss}`;
+    }, 1000);
+
+    // Event Listeners
     document.getElementById("langBtn").addEventListener("click", () => {
-      amharic = !amharic;
-      searchInput.placeholder = amharic ? "ጌም ፈልግ..." : "Game Search...";
-      document.getElementById("openLoginBtn").textContent = amharic ? "ግባ" : "SIGN IN";
-      document.getElementById("openRegBtn").textContent = amharic ? "ተመዝገብ" : "REGISTER";
+      isAmharic = !isAmharic;
+      applyLanguage();
     });
 
-    document.querySelectorAll("#catTabs .tab").forEach(btn => {
+    document.getElementById("signInBtn").addEventListener("click", () => {
+      alert("Demo mode active. Guest balance: " + formatETB(balance));
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", () => {
+      balance += 500;
+      updateBalances();
+      alert("Welcome to HABESHAA GAME! +500.00 ETB Demo Bonus added.");
+    });
+
+    document.querySelectorAll(".cat-pill").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#catTabs .tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        activeCat = btn.dataset.cat;
+        activeCategory = btn.dataset.cat;
         renderGames();
       });
     });
 
-    document.querySelectorAll(".bottom-nav .nav-item").forEach(btn => {
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderGames();
+    });
+
+    document.getElementById("providerSelect").addEventListener("change", e => {
+      activeProvider = e.target.value;
+      renderGames();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".bottom-nav .nav-item").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        activeCat = btn.dataset.tab;
-        renderGames();
+        const nav = btn.dataset.nav;
+        if (nav === "GAMES") {
+          activeCategory = "ALL";
+          document.querySelector('.cat-pill[data-cat="ALL"]').click();
+        } else if (nav === "LIVE") {
+          activeCategory = "LIVE";
+          renderGames();
+        } else if (nav === "CASINO" || nav === "CASINO2") {
+          activeCategory = "CASINO";
+          renderGames();
+        } else if (nav === "MENU") {
+          openKeno("FAST KENO 80");
+        }
       });
     });
 
-    searchInput.addEventListener("input", renderGames);
-    providerFilter.addEventListener("change", renderGames);
+    document.getElementById("closeKenoBtn").addEventListener("click", () => {
+      document.getElementById("kenoModal").classList.remove("show");
+    });
 
-    updateBalance();
+    document.getElementById("closeGenBtn").addEventListener("click", () => {
+      document.getElementById("genericModal").classList.remove("show");
+    });
+
+    document.getElementById("kenoQuickPickBtn").addEventListener("click", quickPick10);
+    document.getElementById("kenoClearBtn").addEventListener("click", clearKeno);
+    document.getElementById("kenoBetBtn").addEventListener("click", placeKenoBet);
+
+    document.getElementById("stakeMinusBtn").addEventListener("click", () => {
+      kenoStake = Math.max(1, kenoStake - 1);
+      updateStakeUI();
+    });
+
+    document.getElementById("stakePlusBtn").addEventListener("click", () => {
+      kenoStake += 1;
+      updateStakeUI();
+    });
+
+    document.getElementById("stakeX2Btn").addEventListener("click", () => {
+      kenoStake = Math.min(balance || 100, kenoStake * 2);
+      updateStakeUI();
+    });
+
+    document.getElementById("stakeMaxBtn").addEventListener("click", () => {
+      kenoStake = Math.max(1, Math.min(100, Math.floor(balance)));
+      updateStakeUI();
+    });
+
+    document.querySelectorAll(".keno-subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".keno-subtab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        kenoSubTab = btn.dataset.ktab;
+        renderKenoSubPanel();
+      });
+    });
+
+    updateBalances();
+    applyLanguage();
     renderGames();
   </script>
 </body>
-</html>
+</html
